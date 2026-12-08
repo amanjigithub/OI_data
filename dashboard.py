@@ -14,8 +14,8 @@ import pandas as pd
 from oidata import SYMBOL, fetch_chain, flatten, market_open, refresh_cookies
 
 ROOT = Path(__file__).parent
-DATA_FILE = ROOT / f"{SYMBOL}_chain.csv"
-HOST = "127.0.0.1"
+DATA_FILE = Path(os.environ.get("DATA_FILE", ROOT / f"{SYMBOL}_chain.csv"))
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8000"))
 SNAPSHOT_LIMIT = 90
 TIMEZONE = ZoneInfo("Asia/Kolkata")
@@ -136,6 +136,7 @@ class SnapshotStore:
             {key: json_safe(value) for key, value in row.items()}
             for row in frame.to_dict(orient="records")
         ]
+        DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
         frame.to_csv(
             DATA_FILE,
             mode="a",
